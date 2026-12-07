@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.8
+
+- A batch is run from the project folder. In topic surveys the agent often saved the candidate list
+  in its temporary scratchpad and then ran the whole batch there, where the PDFs and the batch record
+  can be deleted and a folder-scoped install's settings are not read. The fetch skill now says where
+  a batch runs, and no longer points the candidate list at `/tmp`.
+- `lfl discover --sort cited` orders the rows found by citation count, so a "most cited" request
+  needs no ranking script from the agent. The fetch skill also says what `lfl show` prints, so the
+  agent does not have to guess the record's field names.
+- The fetch skill says that ResearchGate is not a shadow library.
+- `CITATION.cff`, for citing the plugin.
+
 ## 0.2.7
 
 - The fetch skill has a rule against shadow libraries such as Sci-Hub, so papers come from

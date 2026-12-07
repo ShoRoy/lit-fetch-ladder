@@ -55,7 +55,8 @@ on the command line.
    if a page takes you to one, leave it and save nothing. A paper with no legal route keeps its state
    and goes in the report. Open copies are legal wherever they are hosted, whether
    on the publisher's site, a preprint server (arXiv, bioRxiv), a repository (PubMed Central, Zenodo,
-   HAL, a university's) or the author's own page. The copies `lfl fetch` finds come from Unpaywall and
+   HAL, a university's) or the author's own page. ResearchGate, where authors upload their own
+   papers, is not a shadow library. The copies `lfl fetch` finds come from Unpaywall and
    OpenAlex, which index publishers and repositories, so follow them as the procedure says.
 9. **Zotero is not part of a fetch.** Never run `zotero-cli` or Zotero MCP's tools during a fetch.
    Filing a batch into Zotero is optional and belongs to the `zotero` skill, used only when the user
@@ -64,8 +65,9 @@ on the command line.
 ## Procedure
 
 1. **Resolve targets.**
-   - Topic: `lfl discover "<topic>" --limit N --json > /tmp/cands.json`, show the ranked list, let the
-     user pick.
+   - Topic: `lfl discover "<topic>" --limit N`, show the ranked list, let the user pick. The order is
+     OpenAlex's relevance. For a "most cited" request add `--sort cited --limit 50`, which orders the
+     rows found by citation count, so no script of your own is needed to rank them.
    - References of a paper: `lfl discover --refs-of <DOI> --json`. This reads up to 200 references from
      OpenAlex, not from any fetched text.
    - A bare title: disambiguate with `lfl discover "<title>"` first. A title query takes the top match,
@@ -77,9 +79,17 @@ on the command line.
      --data "${CLAUDE_PLUGIN_DATA}"
    ```
 
-   Add `--from-json /tmp/cands.json` to take DOIs from a discover result. Open-access PDFs land in
-   `lit-fetch-runs/<batch>/pdfs/`. Papers without an open copy are staged `NEEDS_AUTH` with an
-   `auth_url`. The batch always finishes; one failure never blocks the rest.
+   Run it, and every later `lfl` command for the batch, from the user's project folder (the folder
+   Claude Code was started in), never from a temporary or scratchpad folder. `lit-fetch-runs/` is
+   created in the current folder and is the user's record of the batch, and a plugin installed for
+   one folder reads its settings from there.
+
+   Open-access PDFs land in `lit-fetch-runs/<batch>/pdfs/`. Papers without an open copy are staged
+   `NEEDS_AUTH` with an `auth_url`. The batch always finishes; one failure never blocks the rest.
+   `lfl show --batch <name>` prints the batch's record as JSON, with one row per paper under `items`
+   (`doi`, `title`, `state`, `path`, `url`, `verified`, `note`, and `auth_url` or `warning` when set). To
+   take every DOI of a discover result, save it with `--json > <file>` and add `--from-json <file>`.
+   That file may be temporary, so give its full path instead of changing folder.
 
    Then, only if rows are left for a browser (`OA_LANDING` or `NEEDS_AUTH`), check what the browsers
    need. A batch that open access covered needs no check:

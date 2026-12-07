@@ -334,7 +334,7 @@ class Privacy(unittest.TestCase):
         self.assertTrue({"repo.example", "doi.org", "api.openalex.org", "api.unpaywall.org"} <= hosts, hosts)
 
     def test_user_agent_names_the_tool_only(self):
-        self.assertEqual(net.USER_AGENT, "lit-fetch-ladder/0.2.7")
+        self.assertEqual(net.USER_AGENT, "lit-fetch-ladder/0.2.8")
 
 
 class Settings(unittest.TestCase):
@@ -389,6 +389,26 @@ class Cli(unittest.TestCase):
             cli.main(["discover", "--refs-of", "10.1/x", "--limit", "5", "--json"])
         self.assertEqual([c.args[2] for c in refs.call_args_list], [200, 5])
         self.assertEqual(search.call_args.args[2], 15)
+
+    def test_sort_cited_orders_the_rows_found_by_citations(self):
+        import io
+        # A row with no citation count, and one with no DOI, as OpenAlex returns them.
+        rows = [{"doi": "10.1/a", "title": "A", "year": 2021, "authors": ["X"], "cited_by": 5, "is_oa": True},
+                {"doi": None, "title": "B", "year": 2022, "authors": [], "cited_by": None, "is_oa": False},
+                {"doi": "10.1/c", "title": "C", "year": 2023, "authors": ["Y", "Z"], "cited_by": 30, "is_oa": True}]
+
+        def run(*args):
+            with mock.patch.object(discover, "search", return_value=[dict(r) for r in rows]), \
+                    mock.patch.dict(os.environ, {"LFL_EMAIL": "me@example.org"}), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(cli.main(["discover", "a topic", *args]), 0)
+            return out.getvalue()
+
+        self.assertEqual([r["title"] for r in json.loads(run("--json"))], ["A", "B", "C"])
+        self.assertEqual([r["title"] for r in json.loads(run("--json", "--sort", "cited"))], ["C", "A", "B"])
+        listed = run("--sort", "cited").splitlines()
+        self.assertEqual([line.split("] ")[1][0] for line in listed], ["C", "A", "B"])
+        self.assertTrue(listed[0].startswith(" 1. "))
 
 
 # OpenAlex's record for the arXiv DOI of "Attention Is All You Need" (2026-11-08), trimmed to the

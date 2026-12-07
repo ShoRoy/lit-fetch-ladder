@@ -24,6 +24,9 @@ def main(argv=None):
     d.add_argument("--limit", type=int, help="rows to return (default 15, or 200 references with --refs-of)")
     d.add_argument("--from-year", type=int)
     d.add_argument("--open-access", action="store_true")
+    d.add_argument("--sort", choices=("relevance", "cited"), default="relevance",
+                   help="order of the rows found: OpenAlex's relevance (default), or citation count; a search "
+                        "finds at most 50 rows, so use --limit 50 with 'cited'")
     d.add_argument("--json", action="store_true")
 
     r = sub.add_parser("resolve", help="rung 1: find a legal open-access copy")
@@ -129,6 +132,8 @@ def main(argv=None):
         except RuntimeError as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
+        if a.sort == "cited":
+            rows.sort(key=lambda r: -(r["cited_by"] or 0))
         if a.json:
             print(json.dumps(rows, indent=2))
         for i, row in enumerate([] if a.json else rows, 1):
