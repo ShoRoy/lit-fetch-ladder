@@ -21,13 +21,12 @@ zotero-mcp install-skill --target claude        # in the folder where you use th
 ```
 
 Zotero MCP needs Python 3.10+. The web route (`--no-local`) works with any Zotero version, also from a
-container, and asks for an API key, your library ID and WebDAV settings. Plain `zotero-mcp setup` sets up
+container. Plain `zotero-mcp setup` sets up
 the desktop route instead, which writes only after `zotero-mcp authorize-local` and **Always Allow** in
 Zotero (10 or newer, same machine). `--no-claude` skips the Claude Desktop configuration. A filing's
 first line says where files will go, or that nothing can be written yet. Use your personal library,
-not a group library. Filing works with Zotero MCP 0.15 or later. If you sync files
-over WebDAV, use 0.17.4 or later: earlier versions upload to Zotero Storage first (before 0.16) or give
-up on a WebDAV upload after 10 seconds. `/lit-fetch-ladder:doctor` reports whether `zotero-cli` is found.
+not a group library. Filing works with Zotero MCP 0.15 or later, and file sync
+over WebDAV needs 0.17.4 or later. `/lit-fetch-ladder:doctor` reports whether `zotero-cli` is found.
 
 ## File a batch
 
@@ -61,8 +60,9 @@ The manifest records each filing under `zotero`. Saved page text is attached whe
 
 ## Undo a filing
 
-`--trash KEY...` undoes a filing that went wrong. It moves the listed items to Zotero's trash
-(recoverable) in one command, so the guard asks once for the whole list instead of once per item.
+To undo a filing that went wrong, give the agent the item keys, which the manifest records under
+`zotero`. It runs `lfl zotero --trash KEY...`, which moves them to Zotero's trash (recoverable), and the
+guard asks once for the whole list.
 Nothing else in the plugin deletes anything. The manifest still records a trashed filing, so to file
 those papers again, run the filing with `--refresh`.
 

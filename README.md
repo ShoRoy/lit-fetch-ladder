@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Literature surveys in Claude Code, open access first.</b><br>
-  Find papers, fetch each one at the lowest rung that works, up to your own library login, and file them into Zotero, so that a RAG over your library works from the full texts, not only the abstracts.
+  Find papers, fetch each one at the lowest rung that works, up to your own library login, and file them into Zotero, so that a RAG over your Zotero library works from the full texts, not only the abstracts.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ShoRoy/lit-fetch-ladder/releases"><img src="https://raw.githubusercontent.com/ShoRoy/lit-fetch-ladder/main/docs/assets/version.svg" alt="Version 0.2.8"></a>
+  <a href="https://github.com/ShoRoy/lit-fetch-ladder/releases"><img src="https://raw.githubusercontent.com/ShoRoy/lit-fetch-ladder/main/docs/assets/version.svg" alt="Version 0.2.9"></a>
   <a href="https://github.com/ShoRoy/lit-fetch-ladder/actions/workflows/tests.yml"><img src="https://github.com/ShoRoy/lit-fetch-ladder/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ShoRoy/lit-fetch-ladder?color=555" alt="MIT license"></a>
@@ -39,9 +39,9 @@
 topic, a list of DOIs or a paper's references.
 
 - **Finds** and ranks the papers through OpenAlex (rung 0).
-- **Fetches** open access first, through Unpaywall and OpenAlex (rung 1), then opens pages a script
-  cannot read in a browser without a login (rung 2), and uses the library browser, with your library
-  login, only for what is left (rung 3).
+- **Fetches** open access first, through Unpaywall and OpenAlex (rung 1). Pages a script cannot read
+  open in a browser without a login (rung 2). What is left opens in the library browser, which carries
+  your library login (rung 3).
 - **Checks** every file against its paper's title and first author, so a mislabelled copy is not taken
   for the paper.
 - **Records** every outcome in a manifest (`OA_FETCHED`, `PROXY_FETCHED`, `NEEDS_AUTH`,
@@ -50,6 +50,14 @@ topic, a list of DOIs or a paper's references.
 Rungs 2 and 3 use [Microsoft's Playwright MCP server](https://github.com/microsoft/playwright-mcp),
 pinned to `@playwright/mcp@0.0.78`, and this plugin adds the configuration, the batch driver and the
 guard around it. Rungs 0 and 1 also run [without Claude Code](docs/usage.md#without-claude-code).
+
+## See it run
+
+![Demo: a topic survey filed into Zotero, then three named papers, two of them fetched through the library.](https://raw.githubusercontent.com/ShoRoy/lit-fetch-ladder/main/docs/assets/demo.gif)
+
+Two requests, sped up where marked. A topic survey takes open-access copies and files them into Zotero
+with nothing to approve. Of three named papers, two are paywalled, so the guard asks once before the
+library browser opens.
 
 ## A guard against prompt injection
 
@@ -91,7 +99,7 @@ as one pipeline. Without Zotero MCP the plugin fetches as usual. See [Filing int
 | Claude Code 2.1.271 or later | the plugin |
 | Node 18 or later with npx, installed before the plugin (Ubuntu 22.04's own is too old) | the guard and the browsers |
 | Python 3.9 or later | the fetch tools |
-| poppler-utils | checking and reading PDFs; without it nothing is filed |
+| poppler-utils | checking and reading PDFs; without it no PDF is filed |
 | root once, on a server, WSL or Docker | the browser's system libraries (step 3) |
 
 **1. Install.** Start Claude Code in the folder you use for literature surveys and run
@@ -162,6 +170,23 @@ research, on papers you name, with access your library already gives you. Some l
 automated downloading of any kind, so check yours. To leave your library out, keep the proxy empty and do
 not sign in; on a campus network or VPN, also decline the library batch prompt. If you raise the limits
 or remove a safeguard, the consequences for you and your library are yours.
+
+## What it runs and sends
+
+- **Runs on your machine:** Python tools that find and download papers, a Node hook (the guard) before
+  each file, shell, web, browser and Zotero tool call, and Microsoft's Playwright MCP server, which
+  `npx` downloads from npm at the pinned version `@playwright/mcp@0.0.78` and which drives two headless
+  Chromium browsers.
+- **Sends:** your contact email to OpenAlex and Unpaywall, and to no one else. Requests to doi.org,
+  publisher pages and open-access hosts identify themselves as `lit-fetch-ladder/<version>`. The
+  browsers talk only to the sites they open. Nothing is sent to the author of this plugin.
+- **Stores:** PDFs and each batch's record in your project folder (`lit-fetch-runs/`), and your
+  library login, as the proxy's cookies and site storage, in the plugin's data folder in a file only
+  you can read.
+- **Only if you ask:** `/lit-fetch-ladder:zotero setup` installs Zotero MCP from PyPI, and
+  filing sends a batch's papers to your own Zotero library through its `zotero-cli`.
+
+[Safeguards](docs/safeguards.md#what-is-sent-where) has the details.
 
 ## Documentation
 

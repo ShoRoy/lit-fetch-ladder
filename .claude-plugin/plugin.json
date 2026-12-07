@@ -1,8 +1,8 @@
 {
   "name": "lit-fetch-ladder",
   "displayName": "Lit Fetch Ladder",
-  "version": "0.2.8",
-  "description": "Fetch papers for a literature survey, open access first: discovery, open-access download, a headless browser, then the same browser carrying your library login, with safeguards enforced as Claude Code hooks; optionally files a finished batch into Zotero.",
+  "version": "0.2.9",
+  "description": "Fetch papers for a literature survey, open access first: discovery, open-access download, a headless browser, then a second one carrying your library login, with safeguards enforced as Claude Code hooks; optionally files a finished batch into Zotero.",
   "author": {
     "name": "Shobhan Roy"
   },
@@ -26,7 +26,7 @@
     "proxy_suffix": {
       "type": "string",
       "title": "Library proxy (leave empty on campus)",
-      "description": "Lets the logged-in browser reach paywalled papers through your library. Open any paywalled paper through your library's website and paste the address from the address bar, for example https://www-sciencedirect-com.proxy.library.example.edu/science/article/...; the plugin keeps only your library's part (proxy.library.example.edu). Your library's sign-in link works too. Leave it empty if publishers already recognise your network, as on a campus network or a library VPN; no library sign-in is then needed.",
+      "description": "Lets the library browser reach paywalled papers through your library. Open any paywalled paper through your library's website and paste the address from the address bar, for example https://www-sciencedirect-com.proxy.library.example.edu/science/article/...; the plugin keeps only your library's part (proxy.library.example.edu). Your library's sign-in link works too. Leave it empty if publishers already recognise your network, as on a campus network or a library VPN; no library sign-in is then needed.",
       "default": ""
     }
   }

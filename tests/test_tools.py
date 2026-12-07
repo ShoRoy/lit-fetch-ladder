@@ -56,8 +56,8 @@ class Proxify(unittest.TestCase):
             "https://login.proxy.example.edu/login?qurl=%u": SUFFIX,
             "https://www-sciencedirect-com.proxy.example.edu/science/article/pii/S1": SUFFIX,
             "onlinelibrary-wiley-com.proxy.example.edu/doi/10.1/x": SUFFIX,
-            "ezproxy-prd.bodleian.ox.ac.uk": "ezproxy-prd.bodleian.ox.ac.uk",
-            "https://www-jstor-org.ezproxy-prd.bodleian.ox.ac.uk/stable/1": "ezproxy-prd.bodleian.ox.ac.uk",
+            "ezproxy-prd.library.example.ac.uk": "ezproxy-prd.library.example.ac.uk",
+            "https://www-jstor-org.ezproxy-prd.library.example.ac.uk/stable/1": "ezproxy-prd.library.example.ac.uk",
             "": "",
         }
         for raw, want in cases.items():
@@ -334,7 +334,7 @@ class Privacy(unittest.TestCase):
         self.assertTrue({"repo.example", "doi.org", "api.openalex.org", "api.unpaywall.org"} <= hosts, hosts)
 
     def test_user_agent_names_the_tool_only(self):
-        self.assertEqual(net.USER_AGENT, "lit-fetch-ladder/0.2.8")
+        self.assertEqual(net.USER_AGENT, "lit-fetch-ladder/0.2.9")
 
 
 class Settings(unittest.TestCase):
@@ -349,9 +349,9 @@ class Settings(unittest.TestCase):
                 json.dump({"pluginConfigs": {"lit-fetch-ladder@fetch-ladder": {"options": options},
                                              "other@x": {"options": {"proxy_suffix": "not.this"}}}}, fh)
         self.assertEqual(settings.plugin_options(cwd, home), {})
-        write(home, "settings.json", {"contact_email": "me@example.org", "proxy_suffix": "proxy.one.edu"})
-        write(cwd, "settings.local.json", {"proxy_suffix": "proxy.two.edu"})
-        self.assertEqual(settings.plugin_options(cwd, home), {"contact_email": "me@example.org", "proxy_suffix": "proxy.two.edu"})
+        write(home, "settings.json", {"contact_email": "me@example.org", "proxy_suffix": "proxy.one.example.edu"})
+        write(cwd, "settings.local.json", {"proxy_suffix": "proxy.two.example.edu"})
+        self.assertEqual(settings.plugin_options(cwd, home), {"contact_email": "me@example.org", "proxy_suffix": "proxy.two.example.edu"})
 
 
 class Cli(unittest.TestCase):

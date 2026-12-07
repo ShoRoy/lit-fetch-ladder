@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.9
+
+- README: a demo, and what the plugin runs, sends and stores.
+- Clearer wording in the sign-in, usage and Zotero guides, after two independent readings. The browser
+  that carries the library login is called the library browser throughout.
+- The Python package's version in `pyproject.toml` had stayed at 0.2.6. It now follows the plugin's
+  version, and a test checks it.
+- Tests use reserved example hosts only.
+
 ## 0.2.8
 
 - A batch is run from the project folder. In topic surveys the agent often saved the candidate list

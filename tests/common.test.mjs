@@ -43,8 +43,8 @@ test('the proxy setting is understood however it is pasted, the same way in the 
     'https://www-sciencedirect-com.proxy.lib.example.edu/science/article/pii/S1': 'proxy.lib.example.edu',
     'onlinelibrary-wiley-com.proxy.lib.example.edu/doi/10.1/x': 'proxy.lib.example.edu',
     'www-example--pub-com.proxy.lib.example.edu': 'proxy.lib.example.edu',
-    'ezproxy-prd.bodleian.ox.ac.uk': 'ezproxy-prd.bodleian.ox.ac.uk',
-    'https://www-jstor-org.ezproxy-prd.bodleian.ox.ac.uk/stable/1': 'ezproxy-prd.bodleian.ox.ac.uk',
+    'ezproxy-prd.library.example.ac.uk': 'ezproxy-prd.library.example.ac.uk',
+    'https://www-jstor-org.ezproxy-prd.library.example.ac.uk/stable/1': 'ezproxy-prd.library.example.ac.uk',
     'HTTPS://Proxy.Lib.Example.EDU:443/': 'proxy.lib.example.edu',
     '.proxy.test.': 'proxy.test',
     '  ': '',
@@ -72,9 +72,9 @@ test("the scripts read the plugin's settings: user, then project, then project-l
       'lit-fetch-ladder@fetch-ladder': { options }, 'other-plugin@x': { options: { proxy_suffix: 'not.this' } } } }));
   };
   assert.deepEqual(pluginOptions(cwd, home), {});
-  write(home, 'settings.json', { contact_email: 'me@example.org', proxy_suffix: 'proxy.one.edu' });
-  write(cwd, 'settings.local.json', { proxy_suffix: 'proxy.two.edu' });
-  assert.deepEqual(pluginOptions(cwd, home), { contact_email: 'me@example.org', proxy_suffix: 'proxy.two.edu' });
+  write(home, 'settings.json', { contact_email: 'me@example.org', proxy_suffix: 'proxy.one.example.edu' });
+  write(cwd, 'settings.local.json', { proxy_suffix: 'proxy.two.example.edu' });
+  assert.deepEqual(pluginOptions(cwd, home), { contact_email: 'me@example.org', proxy_suffix: 'proxy.two.example.edu' });
 });
 
 test('doctor --login says whether a sign-in is needed, without reading the saved login', () => {
@@ -189,6 +189,8 @@ test("the README's version badge names the plugin's version", () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.match(readme, /docs\/assets\/version\.svg" alt="Version ([\d.]+)"/);
   assert.equal(readme.match(/alt="Version ([\d.]+)"/)[1], version, 'bump the badge text with the version');
+  const pyproject = fs.readFileSync(path.join(root, 'pyproject.toml'), 'utf8');
+  assert.equal(pyproject.match(/^version = "([\d.]+)"/m)[1], version, 'bump pyproject.toml with the version');
   const svg = fs.readFileSync(path.join(root, 'docs', 'assets', 'version.svg'), 'utf8');
   assert.match(svg, new RegExp(`aria-label="version: ${version.replace(/\./g, '\\.')}"`), 'run docs/assets/make_figures.py');
 });

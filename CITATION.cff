@@ -5,7 +5,7 @@ title: "lit-fetch-ladder: a Claude Code plugin that fetches papers for a literat
 abstract: >-
   A Claude Code plugin for the fetching side of a literature survey. It finds and ranks papers through
   OpenAlex, downloads open-access copies through Unpaywall and OpenAlex, opens pages a script cannot
-  read in a browser without a login, and reaches the rest through the user's own library login.
+  read, in a browser without a login, and reaches the rest through the user's own library login.
   Claude Code hooks guard the logged-in step against prompt injection. Every file is checked against
   its paper and recorded in a manifest, and a finished batch can be filed into Zotero through Zotero MCP.
 authors:

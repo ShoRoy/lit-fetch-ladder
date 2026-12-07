@@ -217,7 +217,7 @@ class Zotero(Base):
     def test_a_local_mode_configuration_with_web_writes_is_filed_through_the_web_api(self):
         self.finished_batch()
         hybrid = {"ZOTERO_LOCAL": "true", "ZOTERO_API_KEY": "xx**", "ZOTERO_LIBRARY_ID": "00**", "ZOTERO_LIBRARY_TYPE": "user",
-                  "ZOTERO_WEBDAV_URL": "h**", "ZOTERO_WEBDAV_USERNAME": "s**", "ZOTERO_WEBDAV_PASSWORD": "q**"}
+                  "ZOTERO_WEBDAV_URL": "xx**", "ZOTERO_WEBDAV_USERNAME": "xx**", "ZOTERO_WEBDAV_PASSWORD": "xx**"}
         os.environ["FAKE_CONFIG"] = json.dumps(hybrid)
         lines, filed, ok = zotero.file_batch("b1", self.tmp, cli=self.cli)
         self.assertEqual(filed, 2)

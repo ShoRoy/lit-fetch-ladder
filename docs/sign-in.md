@@ -9,19 +9,18 @@ needed.
 /lit-fetch-ladder:login
 ```
 
-Only you can run this command; the agent cannot. So when papers in a batch need your library and there
-is no login saved in the last 12 hours, the fetch asks you once whether to sign in or leave those papers
-for later. A browser window opens at your
-library's sign-in page, which the plugin works out from your proxy setting. Sign in as you normally do,
-open one paper to check access, and close the window. The login is saved when the window closes, and
-`/lit-fetch-ladder:doctor` shows its age.
+Only you can run this command; the agent cannot. It opens a browser window at your library's sign-in
+page, which the plugin works out from your proxy setting. Sign in as you normally do, open one paper to
+check access, and close the window. The login is saved when the window closes, and
+`/lit-fetch-ladder:doctor` shows its age. A fetch asks you once to sign in, or to leave those papers for
+later, when its papers need your library and no login was saved in the last 12 hours.
 
 If the window cannot open, the command shows a line to run in your own terminal, which opens the same
 window. Sign in only to a window you opened yourself.
 
 If the window shows an error instead of the sign-in page, go to your library's website in that window,
-sign in, open a paper through it and close the window. A library whose sign-in page lives elsewhere can
-be given it with `--login-url <address>`.
+sign in, open a paper through it and close the window. If your library's sign-in page
+lives elsewhere, add `--login-url <address>` to the terminal command.
 
 ## What is saved
 
@@ -54,8 +53,6 @@ The sign-in window needs a display, and `/lit-fetch-ladder:doctor` checks that o
 
 ### If the window does not open
 
-Before it opens the window, the sign-in checks that a display answers, not only that one is named. When
-`DISPLAY` is set but no X server answers on it, as seen with VS Code's forwarding on Windows, the window
-opens on Wayland instead. When no display answers, when the browser lacks system libraries (it then
-names the command that installs them), or when the browser stops at once, the command says NOT OPENED
-and why. If a window still does not appear, read `login.log` in the plugin's data directory.
+When the window cannot open, the command says NOT OPENED and why, and names the command that installs
+any missing system libraries. If a window still does not appear, read `login.log` in the plugin's data
+directory.

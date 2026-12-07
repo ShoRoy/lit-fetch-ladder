@@ -18,7 +18,7 @@ papers for a browser, it checks the browser and your library login, and asks you
 | 0 | find and rank papers, or a paper's references (OpenAlex) | [anywhere with Python 3.9+](#without-claude-code) |
 | 1 | download a legal open-access copy (Unpaywall, OpenAlex) | [anywhere with Python 3.9+](#without-claude-code) |
 | 2 | open pages that refuse a plain HTTP client, in the browser without a login | Claude Code plugin |
-| 3 | open the rest in the library browser, the same browser carrying your library login (no login on a campus network or library VPN) | Claude Code plugin |
+| 3 | open the rest in the library browser, which carries your library login (no login on a campus network or library VPN) | Claude Code plugin |
 
 The plugin works from DOIs and arXiv IDs, or links to either, and matches a bare title to a DOI through
 OpenAlex. A paper without a DOI, such as a NeurIPS paper from 2012, is outside what it fetches
@@ -27,16 +27,15 @@ and files.
 ## What comes back
 
 Files land in `lit-fetch-runs/<batch>/` in your project, PDFs in `pdfs/` and saved page text in
-`fulltext/`. Every request ends in one recorded state in the batch's manifest (`OA_FETCHED`,
-`NEEDS_AUTH`, `PROXY_FETCHED`, `ABSTRACT_ONLY`, `UNRESOLVED`, ...). Saved text without a references
+`fulltext/`. Every request ends in one recorded state in the batch's manifest
+([`examples/manifest.json`](../examples/manifest.json) shows each). Saved text without a references
 section gets a warning, and a paper whose article body never loads is marked `ABSTRACT_ONLY`.
 
 Every file is also checked against the paper it was fetched for, by the title of record and the first
 author's surname on its first pages. An open copy that fails is dropped and the next one tried, so a
-mislabelled copy on a preprint server is not taken for the paper. PDFs are read with `pdftotext` when it
-is installed. Without it, or for a scan, the agent reads the first page and records the result with
-`lfl confirm`. Claude Code also needs poppler to read a PDF, so without poppler a PDF stays unconfirmed
-and is not filed.
+mislabelled copy on a preprint server is not taken for the paper. PDFs are read with `pdftotext`, from
+poppler-utils. For a scan, the agent reads the first page and records the result with `lfl confirm`.
+Without poppler neither can read a PDF, so it stays unconfirmed and is not filed.
 
 ## Approving a library batch
 
@@ -53,9 +52,9 @@ If the batch grows, you are asked again, and the prompt names the new papers, or
 the browser reached it. A site is a registrable domain, so `pdf.journal.example` is covered by
 `journal.example`, except on shared hosting such as `cloudfront.net`.
 
-When you approve a site the browser reached from another one, the plugin remembers it as following that
-site. Later batches that include that site allow it without asking and list it in their prompt. Only
-your approval adds one, and `/lit-fetch-ladder:sites` lists and forgets them. After the first batch from
+When you approve a site the browser reached from another one, the plugin remembers the pair. Later
+batches that include the first site allow the second without asking and list it in their prompt. Only
+your approval adds a pair, and `/lit-fetch-ladder:sites` lists and forgets them. After the first batch from
 a publisher, a batch usually costs one prompt.
 
 The plugin also ships a short list of sites that publishers are known to redirect to, in
@@ -63,8 +62,8 @@ The plugin also ships a short list of sites that publishers are known to redirec
 the publisher lists them in its prompt as known redirects, so the one approval covers them.
 
 The agent opens a PDF link by its address where the page gives one, so it rarely needs to click. A
-click in the library browser asks you unless its site is in the shipped list (publishers' own journal
-platforms) or you approved a click there before, and no click runs outside an approved batch
+click in the library browser asks you unless its site is a publisher's journal platform listed in the
+same file, or you approved a click there before. No click runs outside an approved batch
 ([Safeguards](safeguards.md#what-the-guard-enforces)). If one action starts more than one download, or
 an archive, the guard stops the batch.
 
