@@ -157,16 +157,16 @@ def logo(t):
     return "\n".join(o) + "\n"
 
 
-def version_badge(version):
-    """A flat "version | X" badge, served from this repository so no badge service has to answer."""
-    left, right = 51, 10 + 7 * len(version)
+def badge(label, value, colour="#b45309"):
+    """A flat "label | value" badge, served from this repository so no badge service has to answer."""
+    left, right = 10 + round(5.9 * len(label)), 10 + 7 * len(value)
     w = left + right
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="20" role="img" aria-label="version: {version}">'
-            f'<title>version: {version}</title><clipPath id="r"><rect width="{w}" height="20" rx="3"/></clipPath>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="20" role="img" aria-label="{label}: {value}">'
+            f'<title>{label}: {value}</title><clipPath id="r"><rect width="{w}" height="20" rx="3"/></clipPath>'
             f'<g clip-path="url(#r)"><rect width="{left}" height="20" fill="#555"/>'
-            f'<rect x="{left}" width="{right}" height="20" fill="#b45309"/></g>'
+            f'<rect x="{left}" width="{right}" height="20" fill="{colour}"/></g>'
             f'<g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">'
-            f'<text x="{left / 2}" y="14">version</text><text x="{left + right / 2}" y="14">{version}</text></g></svg>\n')
+            f'<text x="{left / 2}" y="14">{label}</text><text x="{left + right / 2}" y="14">{value}</text></g></svg>\n')
 
 
 if __name__ == "__main__":
@@ -178,6 +178,8 @@ if __name__ == "__main__":
             print("wrote", os.path.relpath(path, os.path.dirname(os.path.dirname(HERE))))
     with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
         version = json.load(f)["version"]
-    with open(os.path.join(HERE, "version.svg"), "w", encoding="utf-8") as f:
-        f.write(version_badge(version))
-    print("wrote docs/assets/version.svg")
+    for stem, svg in (("version", badge("version", version)), ("claude-code", badge("Claude Code", "plugin", "#d97757")),
+                      ("license", badge("license", "MIT", "#6e7781"))):
+        with open(os.path.join(HERE, stem + ".svg"), "w", encoding="utf-8") as f:
+            f.write(svg)
+        print(f"wrote docs/assets/{stem}.svg")

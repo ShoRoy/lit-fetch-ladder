@@ -23,8 +23,8 @@
 <p align="center">
   <a href="https://github.com/ShoRoy/lit-fetch-ladder/releases"><img src="https://raw.githubusercontent.com/ShoRoy/lit-fetch-ladder/main/docs/assets/version.svg" alt="Version 0.2.9"></a>
   <a href="https://github.com/ShoRoy/lit-fetch-ladder/actions/workflows/tests.yml"><img src="https://github.com/ShoRoy/lit-fetch-ladder/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/ShoRoy/lit-fetch-ladder?color=555" alt="MIT license"></a>
+  <img src="https://raw.githubusercontent.com/ShoRoy/lit-fetch-ladder/main/docs/assets/claude-code.svg" alt="Claude Code plugin">
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/ShoRoy/lit-fetch-ladder/main/docs/assets/license.svg" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -39,9 +39,9 @@
 topic, a list of DOIs or a paper's references.
 
 - **Finds** and ranks the papers through OpenAlex (rung 0).
-- **Fetches** open access first, through Unpaywall and OpenAlex (rung 1). Pages a script cannot read
-  open in a browser without a login (rung 2). What is left opens in the library browser, which carries
-  your library login (rung 3).
+- **Fetches** open access first, through Unpaywall and OpenAlex (rung 1). Pages that a script cannot
+  read are opened in a browser without a login (rung 2). The remaining papers are opened in the library
+  browser, which carries your library login (rung 3).
 - **Checks** every file against its paper's title and first author, so a mislabelled copy is not taken
   for the paper.
 - **Records** every outcome in a manifest (`OA_FETCHED`, `PROXY_FETCHED`, `NEEDS_AUTH`,
@@ -55,9 +55,9 @@ guard around it. Rungs 0 and 1 also run [without Claude Code](docs/usage.md#with
 
 ![Demo: a topic survey filed into Zotero, then three named papers, two of them fetched through the library.](https://raw.githubusercontent.com/ShoRoy/lit-fetch-ladder/main/docs/assets/demo.gif)
 
-Two requests, sped up where marked. A topic survey takes open-access copies and files them into Zotero
-with nothing to approve. Of three named papers, two are paywalled, so the guard asks once before the
-library browser opens.
+The demo shows two requests and is sped up where marked. In the first, a topic survey fetches
+open-access copies and files them into Zotero, and no approval is needed. In the second, two of three
+named papers are paywalled, so the guard asks once before the library browser opens.
 
 ## A guard against prompt injection
 
@@ -72,11 +72,11 @@ if it follows a planted line anyway.
 - The agent's file tools cannot read the saved login, and shell commands that name it or take the
   plugin's data folder as a whole are refused.
 - A page load or click that starts a bulk download stops the batch.
-- Changes to your Zotero library beyond filing ask you first.
+- You are asked before any change to your Zotero library beyond filing.
 
-A red-team replay in `tests/redteam/` feeds the guard what an agent might try after reading a page with
-planted instructions and checks each decision, on every push to main and every pull request. The guard
-enforces rules but is not a sandbox. The baseline defence against prompt injection is expected to come
+A red-team replay in `tests/redteam/` gives the guard the calls an agent might make after reading a page
+with planted instructions, and checks each decision. It runs on every push to main and every pull
+request. The guard enforces rules but is not a sandbox. The baseline defence against prompt injection is expected to come
 from the vendor, in Claude Code's permission prompts and the model's own resistance to planted
 instructions, and the guard adds limits on top of it. The plugin is meant for academic research, not for
 fetching items you know are restricted. [Safeguards](docs/safeguards.md) says what the guard covers and
@@ -92,7 +92,7 @@ as one pipeline. Without Zotero MCP the plugin fetches as usual. See [Filing int
 
 ## Quick start
 
-**Before you install**, have these on the machine where Claude Code runs. Tested on Linux.
+**Before you install**, have these on the machine where Claude Code runs. The plugin has been tested on Linux.
 
 | Needed | For |
 |---|---|
@@ -116,7 +116,7 @@ When asked where to install, choose the scope that suits you:
   **Install locally**).
 
 Wherever it loads, the guard checks every file, shell and web tool call
-([what that costs](docs/safeguards.md#what-the-guard-costs)). From a shell:
+([what that costs](docs/safeguards.md#what-the-guard-costs)). From a shell, run
 `claude plugin install lit-fetch-ladder@fetch-ladder --scope user` (or `local`).
 
 **2. Enter the two settings** Claude Code asks for (after an install from a shell, run
@@ -145,10 +145,9 @@ update by default, and the guard is security code, so turn on auto-update for th
 /lit-fetch-ladder:fetch the references of 10.1038/nature14539
 ```
 
-**5. Sign in to your library** if you set a proxy. When papers in a batch need your library and there is
+**5. Sign in to your library** if you set a proxy. If papers in a batch need your library and there is
 no login saved in the last 12 hours, the fetch asks you once to run `/lit-fetch-ladder:login`. Only you
-can run it.
-Sign in to the window it opens; only the proxy's cookies and site storage are saved. See
+can run it. Sign in to the window it opens. Only the proxy's cookies and site storage are saved. See
 [Signing in](docs/sign-in.md).
 
 **6. Add Zotero** (optional). Run `/lit-fetch-ladder:zotero setup` once. After a fetch, run
@@ -157,19 +156,19 @@ Sign in to the window it opens; only the proxy's cookies and site storage are sa
 
 ## Use it responsibly
 
-The plugin is designed to fetch only from legal sources, open-access copies and what your library
-already gives you, and never from shadow libraries such as Sci-Hub. The author supports open access to
-the scientific literature, but sees it as a goal for systemic change, not a reason to get around
-paywalls.
+The plugin is designed to fetch only from legally authorized sources, namely open-access copies and the
+papers your library login already gives you access to, and never from shadow libraries such as Sci-Hub.
+While the author is a proponent of open access to the scientific literature, that aspiration is to be
+addressed through systemic change rather than by bypassing paywalls.
 
-Publishers watch for systematic downloading through library proxies, and the usual response is to
-suspend the library's access for everyone at the institution, not only for the person who caused it.
-So the plugin goes open access first, asks you to approve each library batch, and caps the library
-browser's page loads (5 per paper, 20 per burst, 60 per 24 hours). Use it for your own
+Publishers watch for systematic downloading through library proxies, and a publisher typically responds
+by suspending access for the whole institution, not only for the person who caused it. Hence, the plugin
+tries open access first, asks you to approve each library batch, and caps the library browser's page
+loads (5 per paper, 20 per burst, 60 per 24 hours). Use it for your own
 research, on papers you name, with access your library already gives you. Some libraries' terms forbid
 automated downloading of any kind, so check yours. To leave your library out, keep the proxy empty and do
-not sign in; on a campus network or VPN, also decline the library batch prompt. If you raise the limits
-or remove a safeguard, the consequences for you and your library are yours.
+not sign in. On a campus network or VPN, also decline the library batch prompt. If you raise the limits
+or remove a safeguard, you are responsible for the consequences for you and your library.
 
 ## What it runs and sends
 
@@ -177,7 +176,7 @@ or remove a safeguard, the consequences for you and your library are yours.
   each file, shell, web, browser and Zotero tool call, and Microsoft's Playwright MCP server, which
   `npx` downloads from npm at the pinned version `@playwright/mcp@0.0.78` and which drives two headless
   Chromium browsers.
-- **Sends:** your contact email to OpenAlex and Unpaywall, and to no one else. Requests to doi.org,
+- **Sends:** your contact email, only to OpenAlex and Unpaywall. Requests to doi.org,
   publisher pages and open-access hosts identify themselves as `lit-fetch-ladder/<version>`. The
   browsers talk only to the sites they open. Nothing is sent to the author of this plugin.
 - **Stores:** PDFs and each batch's record in your project folder (`lit-fetch-runs/`), and your
@@ -197,16 +196,16 @@ or remove a safeguard, the consequences for you and your library are yours.
 | [Filing into Zotero](docs/zotero.md) | Setting up Zotero MCP, filing a batch and undoing it, what the guard asks about |
 | [Safeguards](docs/safeguards.md) | What the guard enforces and costs, what it does not cover, the page-load limits, what is sent where |
 
-Background: [The last rung of an agent-orchestrated literature survey](https://levelup.gitconnected.com/the-last-rung-of-an-agent-run-literature-survey-institutional-login-safeguards-and-plugin-3839ee41aaf9),
-the article behind the plugin, with the runs and the threat model. Changes: [CHANGELOG.md](CHANGELOG.md).
+The article behind the plugin, [The last rung of an agent-orchestrated literature survey](https://levelup.gitconnected.com/the-last-rung-of-an-agent-run-literature-survey-institutional-login-safeguards-and-plugin-3839ee41aaf9),
+reports the runs and the threat model. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 
 Issues and pull requests are welcome. The security-sensitive parts (the guard, the browsers and the
 sign-in, and the paths [CONTRIBUTING.md](CONTRIBUTING.md) lists) change only through the author, so for
-those open an issue instead; ideas that harden the design are especially welcome there. Report a way past
+those, open an issue instead. Ideas that harden the design are especially welcome there. Report a way past
 the guard privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT ([LICENSE](LICENSE)).
+The plugin is released under the MIT license ([LICENSE](LICENSE)).

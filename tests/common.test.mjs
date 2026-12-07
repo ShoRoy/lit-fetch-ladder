@@ -189,6 +189,7 @@ test("the README's version badge names the plugin's version", () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.match(readme, /docs\/assets\/version\.svg" alt="Version ([\d.]+)"/);
   assert.equal(readme.match(/alt="Version ([\d.]+)"/)[1], version, 'bump the badge text with the version');
+  assert.doesNotMatch(readme, /img\.shields\.io/, 'badges are served from docs/assets, not a badge service');
   const pyproject = fs.readFileSync(path.join(root, 'pyproject.toml'), 'utf8');
   assert.equal(pyproject.match(/^version = "([\d.]+)"/m)[1], version, 'bump pyproject.toml with the version');
   const svg = fs.readFileSync(path.join(root, 'docs', 'assets', 'version.svg'), 'utf8');
