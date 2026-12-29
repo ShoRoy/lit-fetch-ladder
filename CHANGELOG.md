@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.10
+
+- Security: a shell command holding one very long word (about 130,000 characters) could keep the guard
+  busy past its 10 s limit, and Claude Code then ran the command without the guard's answer. Two of the
+  guard's text checks slowed down sharply with the length of a word. Both now take milliseconds, and a
+  test covers it. What the guard allows and refuses has not changed.
+- The guard's time limit is 60 s instead of 10 s, so a busy computer is waited for. The safeguards page
+  now says what happens when the limit is passed.
+- README: plainer wording, and badges served from the repository. The plugin has an icon.
+
 ## 0.2.9
 
 - README: a demo, and what the plugin runs, sends and stores.
