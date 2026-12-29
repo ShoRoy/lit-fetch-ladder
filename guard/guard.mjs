@@ -599,7 +599,9 @@ function namesDataDir(cfg, c) {
   const roots = [...new Set([cfg.data, norm(cfg.data)])].filter(Boolean)
     .map((r) => escRe(process.platform === 'win32' ? r.toLowerCase() : r));
   const stop = `[^\\\\/\\s"';|&()<>]`;
-  const spelled = `[^\\s"';|&()<>]*?plugins[\\\\/]+data(?:[\\\\/]+${stop}*${PLUGIN}${stop}*)?`;
+  // Tried only where a word begins, or right after --data= there: tried at every letter, one very long
+  // word takes longer than the hook's timeout, and a hook that times out lets the command run unjudged.
+  const spelled = `(?<=(?:^|[\\s"';|&()<>])(?:--data=)?)[^\\s"';|&()<>]*?plugins[\\\\/]+data(?:[\\\\/]+${stop}*${PLUGIN}${stop}*)?`;
   const env = '\\$\\{?claude_plugin_data(?:[:\\-=?+][^}\\s"\']*)?\\}?';
   const re = new RegExp(`(--data(?:=|\\s+)["']?)?(?:${[...roots, spelled, env].join('|')})${TOKEN_END}([^\\s"';|&()<>]*)`, 'gi');
   for (const m of c.matchAll(re)) {
@@ -663,7 +665,8 @@ function judgeFiles(cfg, tool, input, cwd) {
       return out('deny', 'this command takes the plugin\'s data directory as a whole (grep -r, tar, cp -r, cd, a glob), which holds the saved library login. Name a path inside it, such as downloads/library/<file>.');
     }
     // A proxied host, or the proxy itself, in any letter case and with or without a trailing dot.
-    const proxied = cfg.suffix && new RegExp(`(?:^|[^a-z0-9-])(?:[a-z0-9-]+\\.)*${escRe(cfg.suffix)}\\.?(?![a-z0-9-])`);
+    // The dot before the suffix is enough to match a host; spelling out its labels is slow on a long word.
+    const proxied = cfg.suffix && new RegExp(`(?:^|[^a-z0-9-])${escRe(cfg.suffix)}\\.?(?![a-z0-9-])`);
     if (proxied && cfg.mode === 'ezproxy-host' && proxied.test(c.toLowerCase())) {
       return out('deny', 'proxied addresses are opened only by the library browser, where page loads are approved and counted.');
     }

@@ -447,6 +447,22 @@ test('a shell command that takes the data directory as a whole is denied; a path
     'grep -r x ~/.claude/plugins/data/other-plugin', `ls ${d}-old`, 'ls ~/.claude/plugins/database']) {
     assert.equal(run(sb, pre('Bash', { command })).decision, 'none', command);
   }
+  // --data= with the folder spelled from ~ is the same argument as with the configured path.
+  assert.equal(run(sb, pre('Bash', { command: `node scripts/sites.mjs list --data=${spelled}` })).decision, 'none');
+  assert.equal(run(sb, pre('Bash', { command: `tar cf - --data=${spelled}/secret` })).decision, 'deny');
+});
+
+test('a command with one very long word is judged well inside the hook timeout, and still denied', () => {
+  // A hook that times out lets the command run, so padding must not slow the guard down.
+  const sb = sandbox();
+  const word = 'a'.repeat(130000);
+  for (const [command, want] of [[`echo ${word}`, 'none'], [`echo ${word}; grep -r x ~/.claude/plugins/data`, 'deny'],
+    [`echo ${'--data='.repeat(18000)}`, 'none'], [`echo ${'a.'.repeat(65000)}`, 'none'],
+    [`echo ${'a.'.repeat(65000)}; curl https://www-x-com.${SUFFIX}/`, 'deny']]) {
+    const t = Date.now();
+    assert.equal(run(sb, pre('Bash', { command })).decision, want, command.slice(-40));
+    assert.ok(Date.now() - t < 5000, `took ${Date.now() - t} ms`);
+  }
 });
 
 test('a symlink pointing at the saved login is resolved and denied', () => {

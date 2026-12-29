@@ -88,6 +88,9 @@ tells a restricted item from any other.
   block them.
 - Without Node neither the guard nor the browsers run. If the guard fails while judging a file, shell or
   Zotero call, the call goes ahead. Only browser calls fail closed.
+- Claude Code stops a hook that runs past its time limit and lets the call go ahead, a browser call
+  included. The guard normally answers in a fraction of a second and its limit is 60 s, so this takes a
+  computer that has stalled.
 
 ## A second layer in your own settings
 
